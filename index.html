@@ -140,11 +140,11 @@
         <table id="tbl">
           <thead>
             <tr>
-              <th data-sort="name">المسار <span class="arrow">↕</span></th>
-              <th data-sort="students">الطلاب <span class="arrow">↕</span></th>
-              <th data-sort="revenue">الإيراد <span class="arrow">↕</span></th>
-              <th data-sort="attendance">الحضور <span class="arrow">↕</span></th>
-              <th data-sort="delta">التغيّر <span class="arrow">↕</span></th>
+              <th data-sort="name">المسار <span class="arrow"><svg viewBox="0 0 8 12" width="8" height="11" aria-hidden="true"><path d="M4 0 7.4 3.6H.6zM4 12 .6 8.4h6.8z" fill="currentColor"/></svg></span></th>
+              <th data-sort="students">الطلاب <span class="arrow"><svg viewBox="0 0 8 12" width="8" height="11" aria-hidden="true"><path d="M4 0 7.4 3.6H.6zM4 12 .6 8.4h6.8z" fill="currentColor"/></svg></span></th>
+              <th data-sort="revenue">الإيراد <span class="arrow"><svg viewBox="0 0 8 12" width="8" height="11" aria-hidden="true"><path d="M4 0 7.4 3.6H.6zM4 12 .6 8.4h6.8z" fill="currentColor"/></svg></span></th>
+              <th data-sort="attendance">الحضور <span class="arrow"><svg viewBox="0 0 8 12" width="8" height="11" aria-hidden="true"><path d="M4 0 7.4 3.6H.6zM4 12 .6 8.4h6.8z" fill="currentColor"/></svg></span></th>
+              <th data-sort="delta">التغيّر <span class="arrow"><svg viewBox="0 0 8 12" width="8" height="11" aria-hidden="true"><path d="M4 0 7.4 3.6H.6zM4 12 .6 8.4h6.8z" fill="currentColor"/></svg></span></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -303,9 +303,9 @@
     const prevVals = prevKeys.map(function(k){ return sum(prev.filter(function(r){return r.mKey===k.key;}), function(r){return r.revenue;}); });
     const maxV = Math.max.apply(null, curVals.concat(prevVals).concat([1]));
     const host = el("areaChart");
-    const W = Math.max(280, Math.round(host.clientWidth || 340)), H = 230, padL = 46, padR = 10, padT = 24, padB = 30;
+    const W = Math.max(280, Math.round(host.clientWidth || 340)), H = 230, padL = 64, padR = 14, padT = 24, padB = 30;
     const iw = W - padL - padR, ih = H - padT - padB;
-    function px(i, n){ return padL + (n <= 1 ? iw/2 : i/n*(iw)); }
+    function px(i, n){ return padL + (n <= 1 ? iw/2 : (n-1-i)/(n-1)*iw); }
     function py(v){ return padT + ih - (v/maxV)*ih; }
     function line(vals, n){
       return vals.map(function(v,i){ return px(i, n).toFixed(1) + "," + py(v).toFixed(1); }).join(" ");
@@ -326,7 +326,7 @@
     let yaxis = "";
     for (let g = 0; g <= 3; g++){
       const v = maxV*(3-g)/3, y = padT + ih*g/3;
-      yaxis += '<text x="'+(padL-6)+'" y="'+(y+4).toFixed(1)+'" fill="#5f6f8c" font-size="10" text-anchor="end">'+(v >= 1000 ? nf.format(Math.round(v/1000))+"ك" : nf.format(Math.round(v)))+'</text>';
+      yaxis += '<text x="'+(padL-10)+'" y="'+(y-5).toFixed(1)+'" fill="#7e8fb0" font-size="10.5" text-anchor="end">'+(v >= 1000 ? nf.format(Math.round(v/1000))+"ك" : nf.format(Math.round(v)))+'</text>';
     }
     let dots = "";
     curVals.forEach(function(v,i){
