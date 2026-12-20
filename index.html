@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحليلات الأكاديمية — نموذج تجريبي</title>
+<meta name="description" content="لوحة تحليلات لأكاديمية تدريب: إيرادات وطلاب وحضور، حسابات حقيقية من بيانات تجريبية.">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a2f; --panel2:#16203a; --line:#22304f;
+    --txt:#eaf0fb; --muted:#93a1bd; --gold:#f0b45e; --green:#4fd1a5; --red:#ff7b7b; --blue:#6ea8fe;
+    --r:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 100% -10%,#17233f 0%,transparent 60%),var(--bg);
+    color:var(--txt); font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic",Tahoma,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--gold)}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 56px}
+  header.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,var(--gold),#c98a2e);display:grid;place-items:center;color:#20160a;font-weight:800}
+  .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:16px}
+  .toolbar label{font-size:12.5px;color:var(--muted);margin-inline-end:4px}
+  select,input,button{font:inherit;color:inherit}
+  select,input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--txt)}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 12px;transition:.18s}
+  button:hover{border-color:#3a4d78;transform:translateY(-1px)}
+  button.primary{background:linear-gradient(145deg,var(--gold),#d99a3d);color:#20160a;border:0;font-weight:700}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .chip .dot{width:8px;height:8px;border-radius:50%}
+  .chip[aria-pressed="true"]{color:var(--txt);border-color:#46608f;background:#1b2745}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+  .kpi h3{margin:0;font-size:12.5px;color:var(--muted);font-weight:600}
+  .kpi .val{font-size:clamp(20px,3.4vw,28px);font-weight:800;margin-top:6px;letter-spacing:-.5px;white-space:nowrap}
+  .kpi .val small{font-size:.55em;font-weight:600;color:var(--muted);letter-spacing:0}
+  .kpi .delta{font-size:12.5px;margin-top:4px;display:flex;align-items:center;gap:6px}
+  .up{color:var(--green)} .down{color:var(--red)}
+  .kpi svg{display:block;margin-top:8px;width:100%;height:34px}
+  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:16px}
+  .grid-wide{grid-template-columns:1fr 1.6fr}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);min-width:0}
+  .grid>*{min-width:0}
+  .card h2{margin:0 0 4px;font-size:15px}
+  .card p.sub{margin:0 0 10px;color:var(--muted);font-size:12.5px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:12px;cursor:pointer;user-select:none}
+  th[data-sort]:hover{color:var(--txt)}
+  th .arrow{opacity:.5;font-size:10px}
+  tbody tr:hover{background:#16203a}
+  .num{font-variant-numeric:tabular-nums}
+  .bar{height:8px;border-radius:6px;background:#1e2b49;overflow:hidden;min-width:60px}
+  .bar i{display:block;height:100%;border-radius:6px}
+  .empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+  .foot{margin-top:18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tip{position:fixed;pointer-events:none;background:#0a1122;border:1px solid #3a4d78;border-radius:10px;padding:6px 9px;font-size:12px;box-shadow:var(--shadow);opacity:0;transition:opacity .12s;z-index:9}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid,.grid-wide{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    #tbl th:nth-child(5), #tbl td:nth-child(5){display:none}
+    #tbl .bar{display:none}
+    #tbl td.num{white-space:nowrap}
+    th{white-space:normal}
+  }
+  @media (max-width:420px){
+    .wrap{padding:12px 10px 44px}
+    .kpi .val{font-size:22px}
+    th,td{padding:8px 6px;font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">م</div>
+      <div>أكاديمية مِداد <small>لوحة تحليلات الأداء — بيانات تجريبية</small></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="pill" id="rangeLabel">آخر ١٢ شهرًا</span>
+      <button id="exportBtn" type="button">تصدير CSV</button>
+    </div>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="عوامل التصفية">
+    <label for="range">الفترة</label>
+    <select id="range">
+      <option value="3">آخر ٣ شهور</option>
+      <option value="6">آخر ٦ شهور</option>
+      <option value="12" selected>آخر ١٢ شهرًا</option>
+    </select>
+    <span class="sr">تصفية المسارات</span>
+    <div class="chips" id="chips"></div>
+    <button id="resetBtn" type="button" style="margin-inline-start:auto">إعادة ضبط</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="المؤشرات الرئيسية"></section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>الإيراد الشهري</h2>
+      <p class="sub">الخط المتصل: الفترة الحالية · المتقطع: الفترة السابقة لنفس الطول</p>
+      <div id="areaChart"></div>
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>الفترة الحالية</span>
+        <span><i style="background:#5b6d95"></i>الفترة السابقة</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>حضور الطلاب</h2>
+      <p class="sub">من إجمالي الحضور المسجل في الفترة</p>
+      <div id="donut"></div>
+      <div class="legend" id="donutLegend"></div>
+    </div>
+  </section>
+
+  <section class="grid grid-wide">
+    <div class="card">
+      <h2>الإيراد حسب المسار</h2>
+      <p class="sub">مجموع الفترة المختارة</p>
+      <div id="bars"></div>
+    </div>
+    <div class="card">
+      <h2>أداء المسارات</h2>
+      <p class="sub">اضغط على أي عنوان للترتيب</p>
+      <div style="overflow:auto">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th data-sort="name">المسار <span class="arrow">↕</span></th>
+              <th data-sort="students">الطلاب <span class="arrow">↕</span></th>
+              <th data-sort="revenue">الإيراد <span class="arrow">↕</span></th>
+              <th data-sort="attendance">الحضور <span class="arrow">↕</span></th>
+              <th data-sort="delta">التغيّر <span class="arrow">↕</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>نموذج تجريبي — الأرقام محسوبة من بيانات مولّدة داخل المتصفح، وليست بيانات عملاء.</span>
+    <span id="stamp"></span>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(function(){
+  "use strict";
+  // ---------- بيانات تجريبية ثابتة (بذرة ثابتة = نفس الأرقام في كل مرة) ----------
+  const COURSES = [
+    {id:"python",  name:"Python للمبتدئين",           color:"#6ea8fe", price:1800},
+    {id:"scratch", name:"Scratch للأطفال",             color:"#f0b45e", price:1200},
+    {id:"web",     name:"أساسيات الويب",               color:"#4fd1a5", price:2200},
+    {id:"ai",      name:"مقدمة في الذكاء الاصطناعي",   color:"#c99bff", price:2600},
+    {id:"design",  name:"التصميم الجرافيكي",           color:"#ff8f8f", price:2000},
+    {id:"excel",   name:"Excel وتحليل البيانات",       color:"#8ad0ff", price:1500}
+  ];
+  const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const TODAY = new Date(2026, 11, 20); // تاريخ ثابت للنموذج
+
+  function rng(seed){ let s = seed>>>0; return function(){ s = (s*1664525 + 1013904223)>>>0; return s/4294967296; }; }
+  const rand = rng(20261220);
+
+  // صفوف شهرية: ١٢ شهرًا × ٦ مسارات
+  const rows = [];
+  for (let m = 11; m >= 0; m--){
+    const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - m, 1);
+    const mi = d.getMonth();
+    const season = 1 + 0.22*Math.sin((mi+1)/12*Math.PI*2) + (mi===8||mi===9?0.25:0); // موسم بداية العام الدراسي
+    COURSES.forEach(function(c, ci){
+      const base = {python:26,scratch:34,web:19,ai:14,design:16,excel:22}[c.id];
+      const students = Math.max(3, Math.round(base*season*(0.78 + rand()*0.5)));
+      const priceAdj = 1 + (rand()-0.5)*0.08;
+      const revenue = Math.round(students * c.price * priceAdj / 50) * 50;
+      const sessions = students * 4;
+      const present = Math.round(sessions * (0.78 + rand()*0.14));
+      const late = Math.round((sessions - present) * (0.25 + rand()*0.2));
+      rows.push({mKey: d.getFullYear()*100 + mi, mIndex: mi, mLabel: MONTHS[mi], mFull: MONTHS[mi] + " " + d.getFullYear(),
+                 course: c.id, students: students, revenue: revenue, sessions: sessions, present: present, late: late,
+                 absent: sessions - present - late});
+    });
+  }
+
+  const nf = new Intl.NumberFormat("ar-EG", {maximumFractionDigits:0});
+  const nf1 = new Intl.NumberFormat("ar-EG", {maximumFractionDigits:1, minimumFractionDigits:1});
+  const money = function(n){ return nf.format(n) + " ج.م"; };
+  const pct = function(n){ return nf1.format(n) + "٪"; };
+
+  // ---------- الحالة ----------
+  const state = { range: 12, active: COURSES.map(function(c){return c.id;}), sort:{key:"revenue", dir:-1} };
+
+  const el = function(id){ return document.getElementById(id); };
+
+  function monthKeys(){ // مفاتيح الشهور مرتبة من الأقدم
+    const keys = [];
+    for (let m = 11; m >= 0; m--){
+      const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - m, 1);
+      keys.push({key: d.getFullYear()*100 + d.getMonth(), label: MONTHS[d.getMonth()]});
+    }
+    return keys;
+  }
+  const ALL_KEYS = monthKeys();
+  function currentKeys(){ return ALL_KEYS.slice(ALL_KEYS.length - state.range); }
+  function previousKeys(){ const n = state.range; return ALL_KEYS.slice(Math.max(0, ALL_KEYS.length - n*2), ALL_KEYS.length - n); }
+
+  function pick(keys){
+    const set = new Set(keys.map(function(k){return k.key;}));
+    return rows.filter(function(r){ return set.has(r.mKey) && state.active.indexOf(r.course) !== -1; });
+  }
+  function sum(arr, f){ return arr.reduce(function(a,r){ return a + f(r); }, 0); }
+  function byCourse(arr){
+    const out = {};
+    COURSES.forEach(function(c){ out[c.id] = {id:c.id, name:c.name, color:c.color, students:0, revenue:0, sessions:0, present:0, late:0}; });
+    arr.forEach(function(r){
+      const o = out[r.course];
+      o.students += r.students; o.revenue += r.revenue; o.sessions += r.sessions;
+      o.present += r.present; o.late += r.late;
+    });
+    return Object.keys(out).map(function(k){ return out[k]; });
+  }
+
+  // ---------- المؤشرات ----------
+  function sparkline(values, color){
+    const w = 220, h = 34, max = Math.max.apply(null, values), min = Math.min.apply(null, values);
+    const span = (max - min) || 1;
+    const pts = values.map(function(v,i){
+      const x = (i/(values.length-1||1))*w;
+      const y = h - ((v-min)/span)*(h-6) - 3;
+      return x.toFixed(1) + "," + y.toFixed(1);
+    });
+    return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" points="'+pts.join(" ")+'"/></svg>';
+  }
+
+  function kpiCard(title, value, deltaText, dir, series, color){
+    const cls = dir > 0 ? "up" : (dir < 0 ? "down" : "");
+    const arrow = dir > 0 ? "▲" : (dir < 0 ? "▼" : "•");
+    const val = String(value).replace(" ج.م", "<small> ج.م</small>");
+    return '<div class="kpi"><h3>'+title+'</h3><div class="val num">'+val+'</div>' +
+      '<div class="delta '+cls+'"><span>'+arrow+'</span><span>'+deltaText+'</span></div>' +
+      sparkline(series, color) + '</div>';
+  }
+
+  function renderKpis(){
+    const cur = pick(currentKeys()), prev = pick(previousKeys());
+    const hasPrev = prev.length > 0;
+    const rev = sum(cur, function(r){return r.revenue;});
+    const revPrev = sum(prev, function(r){return r.revenue;});
+    const stu = sum(cur, function(r){return r.students;});
+    const stuPrev = sum(prev, function(r){return r.students;});
+    const att = sum(cur, function(r){return r.present + r.late;}) / (sum(cur, function(r){return r.sessions;}) || 1) * 100;
+    const attPrev = sum(prev, function(r){return r.present + r.late;}) / (sum(prev, function(r){return r.sessions;}) || 1) * 100;
+    const arpu = stu ? rev/stu : 0, arpuPrev = stuPrev ? revPrev/stuPrev : 0;
+
+    const keys = currentKeys();
+    function series(f){
+      return keys.map(function(k){
+        return sum(cur.filter(function(r){return r.mKey===k.key;}), f);
+      });
+    }
+    const revSeries = series(function(r){return r.revenue;});
+    const stuSeries = series(function(r){return r.students;});
+    const attSeries = series(function(r){ return r.sessions ? (r.present + r.late)/r.sessions*100 : 0; });
+    const arpuSeries = series(function(r){ return r.students ? r.revenue/r.students : 0; });
+
+    function d(a,b){ return b ? ((a-b)/b*100) : 0; }
+    const noCmp = "مفيش فترة سابقة للمقارنة";
+    function text(a, b, up, down){
+      if (!hasPrev) return noCmp;
+      const v = d(a, b);
+      return pct(Math.abs(v)) + (v >= 0 ? up : down);
+    }
+    el("kpis").innerHTML =
+      kpiCard("إجمالي الإيراد", money(rev), text(rev,revPrev," عن الفترة السابقة"," أقل من السابق"), hasPrev ? d(rev,revPrev) : 0, revSeries, "#f0b45e") +
+      kpiCard("الطلاب المسجلون", nf.format(stu), text(stu,stuPrev," عن الفترة السابقة"," أقل من السابق"), hasPrev ? d(stu,stuPrev) : 0, stuSeries, "#6ea8fe") +
+      kpiCard("متوسط الحضور", pct(att), hasPrev ? (pct(Math.abs(att-attPrev)) + (att>=attPrev ? " أعلى من السابق" : " أقل من السابق")) : noCmp, hasPrev ? att-attPrev : 0, attSeries, "#4fd1a5") +
+      kpiCard("متوسط الإيراد للطالب", money(Math.round(arpu)), text(arpu,arpuPrev," عن الفترة السابقة"," أقل من السابق"), hasPrev ? d(arpu,arpuPrev) : 0, arpuSeries, "#c99bff");
+    el("rangeLabel").textContent = state.range === 3 ? "آخر ٣ شهور" : state.range === 6 ? "آخر ٦ شهور" : "آخر ١٢ شهرًا";
+  }
+
+  // ---------- مخطط المساحة ----------
+  function areaChart(){
+    const keys = currentKeys(), prevKeys = previousKeys();
+    const cur = pick(keys), prev = pick(prevKeys);
+    const curVals = keys.map(function(k){ return sum(cur.filter(function(r){return r.mKey===k.key;}), function(r){return r.revenue;}); });
+    const prevVals = prevKeys.map(function(k){ return sum(prev.filter(function(r){return r.mKey===k.key;}), function(r){return r.revenue;}); });
+    const maxV = Math.max.apply(null, curVals.concat(prevVals).concat([1]));
+    const host = el("areaChart");
+    const W = Math.max(280, Math.round(host.clientWidth || 340)), H = 230, padL = 46, padR = 10, padT = 24, padB = 30;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    function px(i, n){ return padL + (n <= 1 ? iw/2 : i/n*(iw)); }
+    function py(v){ return padT + ih - (v/maxV)*ih; }
+    function line(vals, n){
+      return vals.map(function(v,i){ return px(i, n).toFixed(1) + "," + py(v).toFixed(1); }).join(" ");
+    }
+    const n = keys.length;
+    const area = "M " + px(0,n).toFixed(1) + "," + (padT+ih) + " L " + line(curVals,n).replace(/ /g," L ") + " L " + px(n-1,n).toFixed(1) + "," + (padT+ih) + " Z";
+    let grid = "";
+    for (let g = 0; g <= 3; g++){
+      const y = padT + ih*g/3;
+      grid += '<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="#22304f" stroke-width="1"/>';
+    }
+    let labels = "";
+    const every = n > 8 ? 3 : (n > 6 ? 2 : 1);
+    keys.forEach(function(k,i){
+      if (i % every !== 0 && i !== n-1) return;
+      labels += '<text x="'+px(i,n).toFixed(1)+'" y="'+(H-9)+'" fill="#93a1bd" font-size="11" text-anchor="middle">'+k.label+'</text>';
+    });
+    let yaxis = "";
+    for (let g = 0; g <= 3; g++){
+      const v = maxV*(3-g)/3, y = padT + ih*g/3;
+      yaxis += '<text x="'+(padL-6)+'" y="'+(y+4).toFixed(1)+'" fill="#5f6f8c" font-size="10" text-anchor="end">'+(v >= 1000 ? nf.format(Math.round(v/1000))+"ك" : nf.format(Math.round(v)))+'</text>';
+    }
+    let dots = "";
+    curVals.forEach(function(v,i){
+      dots += '<circle cx="'+px(i,n).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="'+(n>8?2.6:3.4)+'" fill="#f0b45e" stroke="#0b1020" stroke-width="1.5"/>' +
+        '<circle class="hit" data-i="'+i+'" cx="'+px(i,n).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="14" fill="transparent" style="cursor:pointer"/>';
+    });
+    el("areaChart").innerHTML =
+      '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="مخطط الإيراد الشهري">' +
+        '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#f0b45e" stop-opacity=".38"/><stop offset="100%" stop-color="#f0b45e" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        grid +
+        '<path d="'+area+'" fill="url(#g1)"/>' +
+        '<polyline points="'+line(prevVals, prevVals.length)+'" fill="none" stroke="#5b6d95" stroke-width="1.6" stroke-dasharray="5 5"/>' +
+        '<polyline points="'+line(curVals,n)+'" fill="none" stroke="#f0b45e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+        yaxis + dots + labels +
+      '</svg>';
+    const tip = el("tip");
+    el("areaChart").querySelectorAll(".hit").forEach(function(h){
+      h.addEventListener("mouseenter", function(){
+        const i = +h.getAttribute("data-i");
+        tip.innerHTML = keys[i].label + " — " + money(curVals[i]);
+        tip.style.opacity = "1";
+      });
+      h.addEventListener("mousemove", function(e){
+        tip.style.left = Math.min(window.innerWidth - 130, e.clientX + 12) + "px";
+        tip.style.top = (e.clientY - 34) + "px";
+      });
+      h.addEventListener("mouseleave", function(){ tip.style.opacity = "0"; });
+    });
+  }
+
+  // ---------- الدونات ----------
+  function donut(){
+    const cur = pick(currentKeys());
+    const present = sum(cur, function(r){return r.present;});
+    const late = sum(cur, function(r){return r.late;});
+    const absent = sum(cur, function(r){return r.absent;});
+    const total = present + late + absent || 1;
+    const parts = [
+      {label:"حاضر", v:present, c:"#4fd1a5"},
+      {label:"متأخر", v:late, c:"#f0b45e"},
+      {label:"غائب", v:absent, c:"#ff7b7b"}
+    ];
+    const R = 62, C = 2*Math.PI*R;
+    let off = 0, segs = "";
+    parts.forEach(function(p){
+      const len = p.v/total*C;
+      segs += '<circle r="'+R+'" cx="80" cy="80" fill="none" stroke="'+p.c+'" stroke-width="20" ' +
+        'stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" ' +
+        'transform="rotate(-90 80 80)"/>';
+      off += len;
+    });
+    el("donut").innerHTML =
+      '<svg viewBox="0 0 160 160" style="width:100%;max-width:200px;height:auto;display:block;margin:4px auto" role="img" aria-label="توزيع الحضور">' +
+        '<circle r="'+R+'" cx="80" cy="80" fill="none" stroke="#1b2745" stroke-width="20"/>' + segs +
+        '<text x="80" y="76" text-anchor="middle" fill="#eaf0fb" font-size="19" font-weight="700">'+pct(present/total*100)+'</text>' +
+        '<text x="80" y="94" text-anchor="middle" fill="#93a1bd" font-size="10.5">نسبة الحضور</text>' +
+      '</svg>';
+    el("donutLegend").innerHTML = parts.map(function(p){
+      return '<span><i style="background:'+p.c+'"></i>'+p.label+' — '+nf.format(p.v)+' ('+pct(p.v/total*100)+')</span>';
+    }).join("");
+  }
+
+  // ---------- أعمدة المسارات ----------
+  function bars(){
+    const data = byCourse(pick(currentKeys())).filter(function(c){ return state.active.indexOf(c.id) !== -1; });
+    const max = Math.max.apply(null, data.map(function(d){return d.revenue;}).concat([1]));
+    if (!data.length){ el("bars").innerHTML = '<div class="empty">اختر مسارًا واحدًا على الأقل لعرض البيانات.</div>'; return; }
+    el("bars").innerHTML = data.sort(function(a,b){return b.revenue-a.revenue;}).map(function(d){
+      return '<div style="margin-bottom:11px">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:5px">' +
+          '<span>'+d.name+'</span><span class="num" style="color:var(--muted)">'+money(d.revenue)+'</span></div>' +
+        '<div class="bar"><i style="width:'+(d.revenue/max*100).toFixed(1)+'%;background:'+d.color+'"></i></div>' +
+      '</div>';
+    }).join("");
+  }
+
+  // ---------- الجدول ----------
+  function table(){
+    const cur = pick(currentKeys()), prev = pick(previousKeys());
+    const curC = byCourse(cur), prevC = byCourse(prev);
+    let data = curC.filter(function(c){ return state.active.indexOf(c.id) !== -1; }).map(function(c){
+      const p = prevC[c.id] || {revenue:0};
+      return {
+        name: c.name, color: c.color,
+        students: c.students,
+        revenue: c.revenue,
+        attendance: c.sessions ? (c.present + c.late)/c.sessions*100 : 0,
+        delta: p.revenue ? (c.revenue - p.revenue)/p.revenue*100 : 0
+      };
+    });
+    const k = state.sort.key, dir = state.sort.dir;
+    data.sort(function(a,b){
+      const va = a[k], vb = b[k];
+      if (typeof va === "string") return va.localeCompare(vb, "ar") * dir;
+      return (va - vb) * dir;
+    });
+    const tb = el("tbl").querySelector("tbody");
+    if (!data.length){ tb.innerHTML = '<tr><td colspan="5" class="empty">لا توجد بيانات في الفترة المختارة.</td></tr>'; return; }
+    const maxRev = Math.max.apply(null, data.map(function(d){return d.revenue;}).concat([1]));
+    tb.innerHTML = data.map(function(d){
+      const sign = d.delta > 0 ? "up" : (d.delta < 0 ? "down" : "");
+      const arrow = d.delta > 0 ? "▲" : (d.delta < 0 ? "▼" : "•");
+      return '<tr>' +
+        '<td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+d.color+';margin-inline-end:7px"></span>'+d.name+'</td>' +
+        '<td class="num">'+nf.format(d.students)+'</td>' +
+        '<td class="num"><div style="display:flex;align-items:center;gap:8px"><span>'+money(d.revenue)+'</span>' +
+          '<span class="bar" style="width:60px"><i style="width:'+(d.revenue/maxRev*100).toFixed(0)+'%;background:'+d.color+'"></i></span></div></td>' +
+        '<td class="num">'+pct(d.attendance)+'</td>' +
+        '<td class="num '+sign+'">'+arrow+' '+pct(Math.abs(d.delta))+'</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  // ---------- التصدير ----------
+  function exportCsv(){
+    const cur = pick(currentKeys());
+    const head = ["الشهر","المسار","الطلاب","الإيراد","الجلسات","حاضر","متأخر","غائب"];
+    const lines = [head.join(",")];
+    cur.forEach(function(r){
+      const c = COURSES.filter(function(x){return x.id===r.course;})[0];
+      lines.push([r.mFull, c.name, r.students, r.revenue, r.sessions, r.present, r.late, r.absent].join(","));
+    });
+    const blob = new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "academy-analytics.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  }
+
+  // ---------- التصفية ----------
+  function renderChips(){
+    el("chips").innerHTML = COURSES.map(function(c){
+      const on = state.active.indexOf(c.id) !== -1;
+      return '<button type="button" class="chip" aria-pressed="'+on+'" data-id="'+c.id+'">' +
+        '<span class="dot" style="background:'+c.color+'"></span>'+c.name+'</button>';
+    }).join("");
+    el("chips").querySelectorAll(".chip").forEach(function(b){
+      b.addEventListener("click", function(){
+        const id = b.getAttribute("data-id");
+        const i = state.active.indexOf(id);
+        if (i === -1) state.active.push(id);
+        else if (state.active.length > 1) state.active.splice(i,1);
+        renderChips(); renderAll();
+      });
+    });
+  }
+
+  function renderAll(){ renderKpis(); areaChart(); donut(); bars(); table(); }
+
+  el("range").addEventListener("change", function(e){ state.range = +e.target.value; renderAll(); });
+  el("resetBtn").addEventListener("click", function(){
+    state.range = 12; state.active = COURSES.map(function(c){return c.id;});
+    state.sort = {key:"revenue", dir:-1};
+    el("range").value = "12"; renderChips(); renderAll();
+  });
+  el("exportBtn").addEventListener("click", exportCsv);
+  let rz = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(rz); rz = setTimeout(function(){ areaChart(); }, 160);
+  });
+  el("tbl").querySelectorAll("th").forEach(function(th){
+    th.addEventListener("click", function(){
+      const key = th.getAttribute("data-sort");
+      if (state.sort.key === key) state.sort.dir *= -1;
+      else state.sort = {key:key, dir: key === "name" ? 1 : -1};
+      table();
+    });
+  });
+
+  el("stamp").textContent = "آخر تحديث للبيانات: ٢٠ ديسمبر ٢٠٢٦";
+  renderChips();
+  renderAll();
+})();
+</script>
+</body>
+</html>
